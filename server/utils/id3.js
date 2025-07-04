@@ -71,14 +71,30 @@ function buildTree(data, features, label) {
 }
 
 function predict(tree, input) {
-  if (typeof tree !== "object") return tree;
+  if (!tree || typeof tree !== "object") return tree;
 
   const attr = Object.keys(tree)[0];
+  const branches = tree[attr];
   const value = input[attr];
 
-  if (!tree[attr][value]) return "Unknown";
-  return predict(tree[attr][value], input);
+  if (!value || !branches[value]) {
+    // Fallback: choose majority class among available branches
+    const outcomes = Object.values(branches);
+    const classCounts = {};
+
+    outcomes.forEach(subtree => {
+      const result = typeof subtree === "string" ? subtree : predict(subtree, input);
+      if (result) classCounts[result] = (classCounts[result] || 0) + 1;
+    });
+
+    // Return class with highest vote
+    const majority = Object.entries(classCounts).reduce((a, b) => (a[1] > b[1] ? a : b), [null])[0];
+    return majority || "Unknown";
+  }
+
+  return predict(branches[value], input);
 }
+
 
 const fs = require('fs');
 const path = require('path');

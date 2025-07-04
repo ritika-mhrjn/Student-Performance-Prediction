@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const { loadModel, predict, accuracy } = require("../utils/randomForest");
+const { predictRandomForest, forestAccuracy } = require("../utils/randomForest");
 
 const REQUIRED_FIELDS = [
   "attendance",
@@ -13,7 +13,6 @@ const REQUIRED_FIELDS = [
   "income"
 ];
 
-// Convert prediction to a risk level
 function getRiskLevel(performance) {
   switch (performance) {
     case "A":
@@ -29,7 +28,6 @@ function getRiskLevel(performance) {
   }
 }
 
-// Hardcoded recommendations based on performance
 function getRecommendations(performance) {
   if (performance === "A") {
     return [
@@ -63,15 +61,21 @@ const predictPerformance = (req, res) => {
       });
     }
 
-    const model = loadModel();
-    console.log("Model loaded successfully");
+    // Load the trained random forest model
+    const modelPath = path.join(__dirname, "../../data/forestModel.json");
+    if (!fs.existsSync(modelPath)) {
+      return res.status(500).json({ error: "Random forest model not found." });
+    }
+    const forest = JSON.parse(fs.readFileSync(modelPath, "utf-8"));
+    console.log("Forest model loaded successfully");
 
-    const prediction = predict(model, input);
+    // Make prediction
+    const prediction = predictRandomForest(forest, input);
     const riskLevel = getRiskLevel(prediction);
 
-    // Optionally calculate confidence using accuracy()
-    const dataset = JSON.parse(fs.readFileSync(path.join(__dirname, "../data/processed_dataset.json")));
-    const confidence = accuracy(model, dataset, "performance") * 100;
+    // Load dataset and compute confidence
+    const dataset = JSON.parse(fs.readFileSync(path.join(__dirname, "../../data/processed_dataset.json")));
+    const confidence = forestAccuracy(forest, dataset, "performance") * 100;
 
     const recommendations = getRecommendations(prediction);
 
@@ -82,7 +86,7 @@ const predictPerformance = (req, res) => {
       recommendations
     });
   } catch (err) {
-    console.error(" Prediction failed:", err);
+    console.error("Prediction failed:", err);
     res.status(500).json({ error: "Prediction failed due to internal error." });
   }
 };
