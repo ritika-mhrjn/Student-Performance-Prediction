@@ -20,6 +20,7 @@ const LoginForm = () => {
       // ✅ Store token and entire user object (with prediction fields)
       sessionStorage.setItem("token", userData.token);
       sessionStorage.setItem("user", JSON.stringify(userData.user));
+      localStorage.setItem("role", userData.user.role);
 
       alert("Login successful");
 

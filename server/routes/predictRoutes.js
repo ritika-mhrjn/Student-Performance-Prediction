@@ -6,7 +6,7 @@ const { loadModel, predict } = require('../utils/id3');
 router.post("/predict", predictPerformance);
 router.post('/', (req, res) => {
   try {
-    const input = req.body; // { attendance: 'High', homework: 'Yes', ... }
+    const input = req.body; // { attendance: 'high', homework: 'Yes', ... }
     const tree = loadModel();
     const prediction = predict(tree, input);
     res.json({ prediction });

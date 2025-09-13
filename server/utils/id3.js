@@ -1,3 +1,5 @@
+
+
 function entropy(data, label) {
   const total = data.length; //total numver of sample
   const counts = {};//each class kati choti occur vako xa, teslai count garxa
@@ -66,7 +68,6 @@ function buildTree(data, features, label) {
     const newFeatures = features.filter(f => f !== best);
     tree[best][val] = buildTree(subset, newFeatures, label);
   });
-
   return tree;
 }
 
@@ -98,6 +99,10 @@ function predict(tree, input) {
 
 const fs = require('fs');
 const path = require('path');
+const { trainRandomForest, predictRandomForest } = require('./randomForest');
+
+const MODEL_PATH = path.join(__dirname, '../data/forestModel.json');
+const DATASET_PATH = path.join(__dirname, '../data/processed_dataset.json');
 
 // Save model to JSON file
 function saveModel(tree, filename = 'model.json') {
@@ -107,9 +112,28 @@ function saveModel(tree, filename = 'model.json') {
 }
 
 // Load model from JSON file
-function loadModel(filename = 'model.json') {
-  const filepath = path.join(__dirname, filename);
-  return JSON.parse(fs.readFileSync(filepath, 'utf-8'));
+function loadModel() {
+  try {
+    if (fs.existsSync(MODEL_PATH)) {
+      console.log('Loading existing model from:', MODEL_PATH);
+      return JSON.parse(fs.readFileSync(MODEL_PATH, 'utf-8'));
+    } else {
+      console.log('Model not found, training new model...');
+      if (!fs.existsSync(DATASET_PATH)) {
+        throw new Error('Dataset not found at: ' + DATASET_PATH);
+      }
+      const dataset = JSON.parse(fs.readFileSync(DATASET_PATH, 'utf-8'));
+      const forest = trainRandomForest(dataset, 'performance');
+      fs.writeFileSync(MODEL_PATH, JSON.stringify(forest, null, 2));
+      console.log('New model trained and saved at:', MODEL_PATH);
+      return forest;
+    }
+  } catch (err) {
+    console.error('Error in loadModel():', err);
+    throw err;
+  }
+  // const filepath = path.join(__dirname, filename);
+  // return JSON.parse(fs.readFileSync(filepath, 'utf-8'));
 }
 
 // Evaluate accuracy

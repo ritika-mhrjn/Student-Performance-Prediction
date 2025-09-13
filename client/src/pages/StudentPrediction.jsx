@@ -9,8 +9,9 @@ const StudentPrediction = () => {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
   const student = JSON.parse(sessionStorage.getItem("user"));
+  localStorage.setItem("id", student.id);
   console.log("Student data:", student);
-
+  console.log("Student ID:", student.id);
   const userRole = student.role;
   const navigate = useNavigate();
 
@@ -20,13 +21,12 @@ const StudentPrediction = () => {
         return [
           { id: "dashboard", label: "Dashboard", icon: BookOpen },
           { id: "students", label: "Manage Students", icon: Users },
-          { id: "analytics", label: "Analytics", icon: TrendingUp },
         ];
       case "teacher":
         return [
           { id: "dashboard", label: "Dashboard", icon: BookOpen },
           { id: "students", label: "View Students", icon: Users },
-          { id: "predictions", label: "Predictions", icon: TrendingUp },
+          
         ];
       case "student":
         return [
@@ -40,20 +40,19 @@ const StudentPrediction = () => {
 
   const handlePredict = async () => {
     setPredicting(true);
-
+    console.log("Running prediction for student:", student.id);
     const input = {
+      id: student.id,
       gpa: student.gpa,
-      attendance: student.attendance,
+      present: student.present,
+      absent: student.absent,
       assignments: student.assignments,
-      quizzes: student.quizzes,
       midterm: student.midterm,
       final: student.final,
       projects: student.projects,
       extracurricular: student.extracurricular,
-      income: student.income
+      classParticipation: student.classParticipation
     };
-   
-    body: JSON.stringify(input)
 
     try {
       const response = await fetch("http://localhost:5000/api/predict/predict", {
@@ -69,7 +68,6 @@ const StudentPrediction = () => {
       if (!response.ok) {
         throw new Error(data.error || "Prediction failed");
       }
-
       setPrediction({
         performance: data.prediction,
         risk_level: data.risk_level,
@@ -77,7 +75,7 @@ const StudentPrediction = () => {
         recommendations: data.recommendations,
       });
     } catch (error) {
-      console.error("Prediction failed:", error);
+      console.log("Prediction failed:", error);
       alert(error.message || "Prediction failed");
     }
 
@@ -87,16 +85,15 @@ const StudentPrediction = () => {
   const handleLogout = () => {
     localStorage.removeItem("token");
     sessionStorage.removeItem("user");
-    navigate("/login");
+    navigate("/");
   };
 
   return (
     <div className="space-y-6 grid grid-cols-[18%_82%]">
       {/* Sidebar */}
       <div
-        className={`h-screen w-64 bg-gray-900 text-white transform transition-transform duration-300 ease-in-out z-50 lg:translate-x-0 ${
-          isMobileOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        className={`h-screen w-64 bg-gray-900 text-white transform transition-transform duration-300 ease-in-out z-50 lg:translate-x-0 ${isMobileOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
       >
         <div className="p-6 border-b border-gray-700">
           <div className="flex items-center justify-between">
@@ -118,14 +115,14 @@ const StudentPrediction = () => {
               <button
                 key={item.id}
                 onClick={() => {
+                  item.id === "profile" ? navigate("/student") : navigate(`/student/${items.id}`);
                   setActiveView(item.id);
                   setIsMobileOpen(false);
                 }}
-                className={`w-full flex items-center px-6 py-3 text-left hover:bg-gray-800 transition-colors ${
-                  activeView === item.id
-                    ? "bg-blue-600 border-r-4 border-blue-400"
-                    : ""
-                }`}
+                className={`w-full flex items-center px-6 py-3 text-left hover:bg-gray-800 transition-colors ${activeView === item.id
+                  ? "bg-blue-600 border-r-4 border-blue-400"
+                  : ""
+                  }`}
               >
                 <Icon size={20} className="mr-3" />
                 {item.label}
@@ -181,17 +178,16 @@ const StudentPrediction = () => {
               <div className="text-center p-4 bg-blue-50 rounded-lg">
                 <h4 className="font-semibold text-blue-800">Predicted Performance</h4>
                 <div
-                  className={`text-2xl font-bold mt-2 ${
-                    prediction.performance === "A"
-                      ? "text-green-600"
-                      : prediction.performance === "B"
+                  className={`text-2xl font-bold mt-2 ${prediction.performance === "A"
+                    ? "text-green-600"
+                    : prediction.performance === "B"
                       ? "text-blue-600"
                       : prediction.performance === "C"
-                      ? "text-yellow-600"
-                      : prediction.performance === "D"
-                      ? "text-orange-600"
-                      : "text-red-600"
-                  }`}
+                        ? "text-yellow-600"
+                        : prediction.performance === "D"
+                          ? "text-orange-600"
+                          : "text-red-600"
+                    }`}
                 >
                   {prediction.performance}
                 </div>
@@ -200,13 +196,12 @@ const StudentPrediction = () => {
               <div className="text-center p-4 bg-gray-50 rounded-lg">
                 <h4 className="font-semibold text-gray-800">Risk Level</h4>
                 <div
-                  className={`text-2xl font-bold mt-2 ${
-                    prediction.risk_level === "Low"
-                      ? "text-green-600"
-                      : prediction.risk_level === "Medium"
+                  className={`text-2xl font-bold mt-2 ${prediction.risk_level === "Low"
+                    ? "text-green-600"
+                    : prediction.risk_level === "Medium"
                       ? "text-yellow-600"
                       : "text-red-600"
-                  }`}
+                    }`}
                 >
                   {prediction.risk_level}
                 </div>

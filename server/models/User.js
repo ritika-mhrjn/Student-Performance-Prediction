@@ -18,48 +18,53 @@ const UserSchema = new mongoose.Schema(
       type: String,
       required: true
     },
-    role: {
-      type: String,
-      enum: ["admin", "teacher", "student"],
-      default: "student"
+    present: {
+      type: Number,
+      required: false
     },
 
-    // Optional fields based on role (you can remove or customize)
+    absent: {
+      type: Number,
+      required: false
+    },
+
+    assignments: {
+      type: Number,
+      required: false
+    },
+    // quizzes: {
+    //   type: Number,
+    //   required: false
+    // },
+    midterm: {
+      type: Number,
+      required: false
+    },
+    final: {
+      type: Number,
+      required: false
+    },
+    projects: {
+      type: Number,
+      required: false
+    },
+    extracurricular: {
+      type: Number,
+      required: false
+    },
+    classParticipation: {
+      type: Number,
+      required: false
+    },
     gpa: {
       type: Number,
       default: 0
     },
-    attendance: {
-      type: Number,
-      default: 0
-    },
-    assignments: {
-      type: Number,
-      default: 0
-    },
-    quizzes: {
-      type: Number,
-      default: 0
-    },
-    midterm: {
-      type: Number,
-      default: 0
-    },
-    final: {
-      type: Number,
-      default: 0
-    },
-    projects: {
-      type: Number,
-      default: 0
-    },
-    income :{
-      type: Number,
-      default: 0
-    },
-    extracurricular: {
-      type: Number,
-      default: 0
+
+    role: {
+      type: String,
+      enum: ['admin', 'teacher', 'student'],
+      default: 'student'
     }
   },
   { timestamps: true }

@@ -3,23 +3,44 @@ import axios from 'axios';
 import {Search, Users, TrendingUp, BookOpen, User ,Edit, Trash2, Eye, Plus, LogOut, Menu, X} from 'lucide-react';
 import Sidebar from "../components/Sidebar";
 
+const getDotColor = (type) => {
+  switch (type) {
+    case 'student':
+      return 'bg-blue-500';
+    case 'model':
+      return 'bg-green-500';
+    case 'warning':
+      return 'bg-yellow-500';
+    default:
+      return 'bg-gray-400';
+  }
+};
+
 const AdminPanel = () => {
   const [students, setStudents] = useState([]);
   const [activeView, setActiveView] = useState("dashboard");
   const [isMobileOpen, setIsMobileOpen] = useState(true);
+  const [recentActivities, setRecentActivities] = useState([]);
 
   // Fetch student data
   useEffect(() => {
     axios.get('http://localhost:5000/api/students')
       .then(res => setStudents(res.data))
       .catch(err => console.error('Error fetching students:', err));
+
+    axios.get('http://localhost:5000/api/activities')
+      .then(res => setRecentActivities(res.data))
+      .catch(err => console.error('Error fetching activities:', err));
+
   }, []);
 
   // Dashboard stats
   const totalStudents = students.length;
   const avgGPA = (students.reduce((sum, s) => sum + s.gpa, 0) / totalStudents || 0).toFixed(2);
-  const avgAttendance = Math.round(students.reduce((sum, s) => sum + s.attendance, 0) / totalStudents || 0);
-  const atRiskStudents = students.filter(s => s.risk_level === 'High').length;
+  const sumAttendance = Math.round(students.reduce((sum, s) => sum + s.present, 0) || 0);
+  console.log("Sum Attendance:", sumAttendance);
+  const avgAttendance = (sumAttendance / totalStudents || 0).toFixed(2);
+  const atRiskStudents = students.filter(s => s.prediction === 'D').length;
 
   return (
     <div className="flex min-h-screen">
@@ -45,23 +66,22 @@ const AdminPanel = () => {
         </div>
 
         {/* Recent Activity */}
-        <div className="bg-white rounded-lg shadow p-6">
-          <h2 className="text-xl font-semibold mb-4 text-gray-800">Recent Activity</h2>
-          <ul className="space-y-3 text-sm text-gray-700">
-            <li className="flex items-center">
-              <span className="h-2 w-2 rounded-full bg-blue-500 mr-3" />
-              New student John Smith added to the system
-            </li>
-            <li className="flex items-center">
-              <span className="h-2 w-2 rounded-full bg-green-500 mr-3" />
-              Performance prediction model updated
-            </li>
-            <li className="flex items-center">
-              <span className="h-2 w-2 rounded-full bg-yellow-500 mr-3" />
-              3 students marked as at-risk
-            </li>
-          </ul>
-        </div>
+<div className="bg-white rounded-lg shadow p-6">
+  <h2 className="text-xl font-semibold mb-4 text-gray-800">Recent Activity</h2>
+  <ul className="space-y-3 text-sm text-gray-700 max-h-64 overflow-y-auto">
+    {recentActivities.length > 0 ? (
+      recentActivities.map((activity, index) => (
+        <li key={index} className="flex items-center">
+          <span className={`h-2 w-2 rounded-full ${getDotColor(activity.type)} mr-3`} />
+          {activity.message}
+        </li>
+      ))
+    ) : (
+      <li>No recent activity.</li>
+    )}
+  </ul>
+</div>
+
       </div>
     </div>
   );

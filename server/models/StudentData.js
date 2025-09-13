@@ -7,67 +7,71 @@ const studentSchema = new mongoose.Schema({
     required: true,
     trim: true
   },
+
   email: {
     type: String,
     required: true,
     unique: true,
     lowercase: true
   },
+
   password: {
     type: String,
     required: true
   },
 
-  // Replace numeric with categorical values for prediction
-  attendance: {
-    type: String,
-    enum: ['Low', 'Medium', 'High'],
-    default: 'Medium'
+  present: {
+    type: Number,
+    required: true
   },
+
+  absent: {
+    type: Number,
+    required: true
+  },
+
   assignments: {
-    type: String,
-    enum: ['Low', 'Medium', 'High'],
-    default: 'Medium'
+    type: Number,
+    required: true
   },
-  quizzes: {
-    type: String,
-    enum: ['Low', 'Medium', 'High'],
-    default: 'Medium'
-  },
+  // quizzes: {
+  //   type: Number,
+  //   required: true
+  // },
   midterm: {
-    type: String,
-    enum: ['Low', 'Medium', 'High'],
-    default: 'Medium'
+    type: Number,
+    required: true
   },
   final: {
-    type: String,
-    enum: ['Low', 'Medium', 'High'],
-    default: 'Medium'
+    type: Number,
+    required: true
   },
   projects: {
-    type: String,
-    enum: ['Low', 'Medium', 'High'],
-    default: 'Medium'
+    type: Number,
+    required: true
   },
   extracurricular: {
-    type: String,
-    enum: ['Yes', 'No'],
-    default: 'No'
+    type: Number,
+    required: true
   },
-  income: {
-    type: String,
-    enum: ['Low', 'Medium', 'High'],
-    default: 'Medium'
+  classParticipation: {
+    type: Number,
+    required: true
   },
 
   gpa: {
     type: Number,
     default: 0
   },
+
   role: {
     type: String,
     enum: ['admin', 'teacher', 'student'],
     default: 'student'
+  },
+  prediction:{
+    type: String,
+    default: "N/A"
   }
 }, {
   timestamps: true
@@ -84,7 +88,7 @@ studentSchema.pre('save', async function (next) {
   }
 });
 
-// Password validation method
+// 🔍 Compare hashed password
 studentSchema.methods.comparePassword = async function (candidatePassword) {
   return await bcrypt.compare(candidatePassword, this.password);
 };

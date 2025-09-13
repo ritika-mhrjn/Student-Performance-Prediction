@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { TrendingUp, User, X ,LogOut} from "lucide-react";
+import { TrendingUp, User, X, LogOut } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
@@ -43,14 +43,13 @@ const StudentProfile = () => {
       case 'admin':
         return [
           { id: 'dashboard', label: 'Dashboard', icon: BookOpen },
-          { id: 'students', label: 'Manage Students', icon: Users },
-          { id: 'analytics', label: 'Analytics', icon: TrendingUp }
+          { id: 'students', label: 'Manage Students', icon: Users }
+
         ];
       case 'teacher':
         return [
           { id: 'dashboard', label: 'Dashboard', icon: BookOpen },
-          { id: 'students', label: 'View Students', icon: Users },
-          { id: 'predictions', label: 'Predictions', icon: TrendingUp }
+          { id: 'students', label: 'View Students', icon: Users }
         ];
       case 'student':
         return [
@@ -65,13 +64,16 @@ const StudentProfile = () => {
   const handleLogout = () => {
     localStorage.removeItem("token");
     sessionStorage.removeItem("user");
-    navigate("/login");
+    navigate("/");
   };
 
   if (!student) {
     return <div className="p-10">Loading...</div>;
   }
 
+  console.log("PRESENT:", student.present);
+  console.log("ABSENT:", student.absent);
+  
   return (
     <div className="grid grid-cols-[18%_82%]">
       {/* Sidebar */}
@@ -79,7 +81,7 @@ const StudentProfile = () => {
         <div className="p-6 border-b border-gray-700">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold">SP Dashboard</h2>
-            <button 
+            <button
               onClick={() => setIsMobileOpen(false)}
               className="lg:hidden text-gray-400 hover:text-white"
             >
@@ -92,16 +94,18 @@ const StudentProfile = () => {
         <nav className="mt-6">
           {getMenuItems().map(item => {
             const Icon = item.icon;
+            console.log("Navigating to:", item.id);
+
             return (
               <button
                 key={item.id}
                 onClick={() => {
-                  navigate(item.id);
+                  item.id === 'profile' ? navigate('/student') :
+                    navigate(item.id);
                   setIsMobileOpen(false);
                 }}
-                className={`w-full flex items-center px-6 py-3 text-left hover:bg-gray-800 transition-colors ${
-                  activeView === item.id ? 'bg-blue-600 border-r-4 border-blue-400' : ''
-                }`}
+                className={`w-full flex items-center px-6 py-3 text-left hover:bg-gray-800 transition-colors ${activeView === item.id ? 'bg-blue-600 border-r-4 border-blue-400' : ''
+                  }`}
               >
                 <Icon size={20} className="mr-3" />
                 {item.label}
@@ -133,7 +137,7 @@ const StudentProfile = () => {
             <div className="ml-6">
               <h2 className="text-2xl font-bold text-gray-800">{student.name}</h2>
               <p className="text-gray-600">{student.email}</p>
-              <p className="text-sm text-gray-500">Student ID: {student.id}</p>
+              <p className="text-sm text-gray-500">Student ID: {student.id?.substring(0,4)}</p>
             </div>
           </div>
 
@@ -142,8 +146,8 @@ const StudentProfile = () => {
               <h3 className="font-semibold text-blue-800 mb-2">Academic Performance</h3>
               <div className="space-y-2">
                 <div className="flex justify-between">
-                  <span className="text-sm text-gray-600">Current GPA:</span>
-                  <span className="font-medium">{student.gpa}</span>
+                  <span className="font-semibold text-green-800 mb-2">Current GPA:</span>
+                  <span className="text-2xl font-bold text-green-600">{student.gpa}</span>
                 </div>
                 {/* <div className="flex justify-between">
                   <span className="text-sm text-gray-600">Grade:</span>
@@ -154,7 +158,9 @@ const StudentProfile = () => {
 
             <div className="bg-green-50 p-4 rounded-lg">
               <h3 className="font-semibold text-green-800 mb-2">Attendance</h3>
-              <div className="text-2xl font-bold text-green-600">{student.attendance}%</div>
+              <div className="text-2xl font-bold text-green-600">{(student.present/(student.present + student.absent)*100).toFixed(2)}%
+                <span className="text-sm text-gray-600 ml-2">({student.present} present, {student.absent} absent)</span>
+              </div>
               <p className="text-sm text-gray-600">Overall attendance rate</p>
             </div>
 
@@ -165,9 +171,9 @@ const StudentProfile = () => {
             </div>
 
             <div className="bg-yellow-50 p-4 rounded-lg">
-              <h3 className="font-semibold text-yellow-800 mb-2">Quizzes</h3>
-              <div className="text-2xl font-bold text-yellow-600">{student.quizzes}</div>
-              <p className="text-sm text-gray-600">Quizzes taken</p>
+              <h3 className="font-semibold text-yellow-800 mb-2">Projects</h3>
+              <div className="text-2xl font-bold text-yellow-600">{student.projects}</div>
+              <p className="text-sm text-gray-600">Projects Completed</p>
             </div>
 
             <div className="bg-red-50 p-4 rounded-lg">

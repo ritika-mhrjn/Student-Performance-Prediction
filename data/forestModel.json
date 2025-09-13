@@ -1,175 +1,581 @@
 [
   {
     "tree": {
-      "midterm": {
-        "medium": {
-          "assignments": {
-            "medium": "B"
-          }
-        },
-        "low": {
-          "assignments": {
-            "low": "D",
-            "medium": "C"
-          }
-        },
-        "high": "A"
+      "gpa": {
+        "excellent": "A",
+        "average": "C",
+        "good": "B",
+        "poor": "D"
       }
     },
     "selectedFeatures": [
+      "extracurricular",
+      "gpa",
+      "assignments"
+    ]
+  },
+  {
+    "tree": {
+      "gpa": {
+        "excellent": "A",
+        "average": "C",
+        "good": "B",
+        "poor": "D"
+      }
+    },
+    "selectedFeatures": [
+      "absent",
+      "projects",
+      "gpa"
+    ]
+  },
+  {
+    "tree": {
+      "absent": {
+        "high": {
+          "final": {
+            "high": {
+              "present": {
+                "low": "C"
+              }
+            },
+            "medium": {
+              "present": {
+                "low": "D"
+              }
+            },
+            "low": {
+              "present": {
+                "low": "D"
+              }
+            }
+          }
+        },
+        "low": {
+          "final": {
+            "high": {
+              "present": {
+                "high": "A"
+              }
+            },
+            "medium": {
+              "present": {
+                "high": "B"
+              }
+            },
+            "low": {
+              "present": {
+                "high": "B"
+              }
+            }
+          }
+        },
+        "medium": {
+          "final": {
+            "medium": {
+              "present": {
+                "medium": "C"
+              }
+            },
+            "low": {
+              "present": {
+                "medium": "C"
+              }
+            },
+            "high": {
+              "present": {
+                "medium": "B"
+              }
+            }
+          }
+        }
+      }
+    },
+    "selectedFeatures": [
+      "absent",
+      "present",
+      "final"
+    ]
+  },
+  {
+    "tree": {
+      "midterm": {
+        "low": {
+          "assignments": {
+            "low": {
+              "extracurricular": {
+                "no": "D",
+                "yes": "D"
+              }
+            },
+            "high": {
+              "extracurricular": {
+                "no": "D",
+                "yes": "C"
+              }
+            },
+            "medium": {
+              "extracurricular": {
+                "yes": "D",
+                "no": "D"
+              }
+            }
+          }
+        },
+        "high": {
+          "assignments": {
+            "low": {
+              "extracurricular": {
+                "yes": "B",
+                "no": "B"
+              }
+            },
+            "medium": {
+              "extracurricular": {
+                "yes": "A",
+                "no": "A"
+              }
+            },
+            "high": {
+              "extracurricular": {
+                "yes": "A",
+                "no": "A"
+              }
+            }
+          }
+        },
+        "medium": {
+          "assignments": {
+            "high": {
+              "extracurricular": {
+                "no": "B",
+                "yes": "A"
+              }
+            },
+            "low": {
+              "extracurricular": {
+                "no": "D",
+                "yes": "D"
+              }
+            },
+            "medium": {
+              "extracurricular": {
+                "yes": "B",
+                "no": "C"
+              }
+            }
+          }
+        }
+      }
+    },
+    "selectedFeatures": [
+      "extracurricular",
       "midterm",
       "assignments"
     ]
   },
   {
     "tree": {
-      "projects": {
-        "high": "A",
-        "low": {
-          "assignments": {
-            "low": "D"
+      "midterm": {
+        "high": {
+          "projects": {
+            "high": {
+              "assignments": {
+                "high": "A",
+                "low": "B",
+                "medium": "A"
+              }
+            },
+            "low": {
+              "assignments": {
+                "low": "C",
+                "medium": "C",
+                "high": "A"
+              }
+            },
+            "medium": {
+              "assignments": {
+                "high": "A",
+                "medium": "A",
+                "low": "B"
+              }
+            }
           }
         },
         "medium": {
-          "assignments": {
-            "medium": "B"
+          "projects": {
+            "high": {
+              "assignments": {
+                "medium": "A",
+                "high": "A",
+                "low": "B"
+              }
+            },
+            "medium": {
+              "assignments": {
+                "high": "B",
+                "medium": "C",
+                "low": "C"
+              }
+            },
+            "low": {
+              "assignments": {
+                "low": "D",
+                "medium": "C",
+                "high": "C"
+              }
+            }
+          }
+        },
+        "low": {
+          "projects": {
+            "low": {
+              "assignments": {
+                "medium": "D",
+                "high": "D",
+                "low": "D"
+              }
+            },
+            "medium": {
+              "assignments": {
+                "low": "D",
+                "medium": "C",
+                "high": "C"
+              }
+            },
+            "high": {
+              "assignments": {
+                "low": "D",
+                "medium": "B",
+                "high": "B"
+              }
+            }
+          }
+        }
+      }
+    },
+    "selectedFeatures": [
+      "projects",
+      "assignments",
+      "midterm"
+    ]
+  },
+  {
+    "tree": {
+      "present": {
+        "low": {
+          "final": {
+            "low": {
+              "assignments": {
+                "low": "D",
+                "medium": "D",
+                "high": "D"
+              }
+            },
+            "medium": {
+              "assignments": {
+                "high": "C",
+                "low": "D",
+                "medium": "C"
+              }
+            },
+            "high": {
+              "assignments": {
+                "medium": "C",
+                "low": "C",
+                "high": "B"
+              }
+            }
+          }
+        },
+        "high": {
+          "final": {
+            "medium": {
+              "assignments": {
+                "high": "A",
+                "medium": "B",
+                "low": "B"
+              }
+            },
+            "high": {
+              "assignments": {
+                "high": "A",
+                "medium": "A",
+                "low": "A"
+              }
+            },
+            "low": {
+              "assignments": {
+                "medium": "C",
+                "high": "B",
+                "low": "C"
+              }
+            }
+          }
+        },
+        "medium": {
+          "final": {
+            "low": {
+              "assignments": {
+                "low": "D",
+                "high": "C",
+                "medium": "C"
+              }
+            },
+            "high": {
+              "assignments": {
+                "low": "C",
+                "high": "A",
+                "medium": "B"
+              }
+            },
+            "medium": {
+              "assignments": {
+                "medium": "C",
+                "low": "C",
+                "high": "B"
+              }
+            }
           }
         }
       }
     },
     "selectedFeatures": [
       "assignments",
-      "projects"
-    ]
-  },
-  {
-    "tree": {
-      "attendance": {
-        "high": "A",
-        "medium": {
-          "projects": {
-            "medium": "B"
-          }
-        },
-        "low": {
-          "projects": {
-            "low": "F"
-          }
-        }
-      }
-    },
-    "selectedFeatures": [
-      "attendance",
-      "projects"
-    ]
-  },
-  {
-    "tree": {
-      "income": {
-        "High": "A",
-        "Low": {
-          "quizzes": {
-            "low": "C"
-          }
-        },
-        "Medium": {
-          "quizzes": {
-            "medium": "B"
-          }
-        }
-      }
-    },
-    "selectedFeatures": [
-      "income",
-      "quizzes"
-    ]
-  },
-  {
-    "tree": {
-      "attendance": {
-        "medium": {
-          "income": {
-            "Low": "C",
-            "Medium": "B"
-          }
-        },
-        "high": "A",
-        "low": {
-          "income": {
-            "Low": "F"
-          }
-        }
-      }
-    },
-    "selectedFeatures": [
-      "attendance",
-      "income"
-    ]
-  },
-  {
-    "tree": {
-      "income": {
-        "Low": {
-          "extracurricular": {
-            "No": "D",
-            "Yes": "C"
-          }
-        },
-        "Medium": {
-          "extracurricular": {
-            "No": "B",
-            "Yes": "B"
-          }
-        },
-        "High": "A"
-      }
-    },
-    "selectedFeatures": [
-      "income",
-      "extracurricular"
-    ]
-  },
-  {
-    "tree": {
-      "final": {
-        "medium": {
-          "quizzes": {
-            "medium": "B",
-            "low": "C"
-          }
-        },
-        "high": "A",
-        "low": {
-          "quizzes": {
-            "low": "F"
-          }
-        }
-      }
-    },
-    "selectedFeatures": [
-      "quizzes",
+      "present",
       "final"
     ]
   },
   {
     "tree": {
-      "attendance": {
-        "medium": {
+      "gpa": {
+        "poor": "D",
+        "excellent": "A",
+        "good": "B",
+        "average": "C"
+      }
+    },
+    "selectedFeatures": [
+      "projects",
+      "gpa",
+      "present"
+    ]
+  },
+  {
+    "tree": {
+      "final": {
+        "high": {
           "midterm": {
-            "medium": "B",
-            "low": "C"
+            "medium": {
+              "projects": {
+                "low": "B",
+                "medium": "B",
+                "high": "A"
+              }
+            },
+            "high": {
+              "projects": {
+                "high": "A",
+                "low": "A",
+                "medium": "A"
+              }
+            },
+            "low": {
+              "projects": {
+                "medium": "C",
+                "low": "C",
+                "high": "B"
+              }
+            }
           }
         },
         "low": {
           "midterm": {
-            "low": "D"
+            "low": {
+              "projects": {
+                "low": "D",
+                "high": "D",
+                "medium": "D"
+              }
+            },
+            "high": {
+              "projects": {
+                "low": "C",
+                "medium": "C",
+                "high": "B"
+              }
+            },
+            "medium": {
+              "projects": {
+                "low": "D",
+                "medium": "C",
+                "high": "C"
+              }
+            }
           }
         },
-        "high": "A"
+        "medium": {
+          "midterm": {
+            "medium": {
+              "projects": {
+                "low": "C",
+                "high": "B",
+                "medium": "C"
+              }
+            },
+            "low": {
+              "projects": {
+                "low": "D",
+                "medium": "C",
+                "high": "C"
+              }
+            },
+            "high": {
+              "projects": {
+                "high": "A",
+                "medium": "B",
+                "low": "C"
+              }
+            }
+          }
+        }
       }
     },
     "selectedFeatures": [
-      "attendance",
+      "projects",
+      "midterm",
+      "final"
+    ]
+  },
+  {
+    "tree": {
+      "gpa": {
+        "excellent": "A",
+        "good": "B",
+        "average": "C",
+        "poor": "D"
+      }
+    },
+    "selectedFeatures": [
+      "gpa",
+      "midterm",
+      "present"
+    ]
+  },
+  {
+    "tree": {
+      "gpa": {
+        "average": "C",
+        "good": "B",
+        "poor": "D",
+        "excellent": "A"
+      }
+    },
+    "selectedFeatures": [
+      "gpa",
+      "extracurricular",
+      "assignments"
+    ]
+  },
+  {
+    "tree": {
+      "present": {
+        "high": {
+          "final": {
+            "high": {
+              "projects": {
+                "high": "A",
+                "low": "B",
+                "medium": "A"
+              }
+            },
+            "low": {
+              "projects": {
+                "medium": "C",
+                "low": "C",
+                "high": "B"
+              }
+            },
+            "medium": {
+              "projects": {
+                "high": "A",
+                "medium": "B",
+                "low": "B"
+              }
+            }
+          }
+        },
+        "low": {
+          "final": {
+            "medium": {
+              "projects": {
+                "medium": "D",
+                "low": "D",
+                "high": "C"
+              }
+            },
+            "high": {
+              "projects": {
+                "low": "C",
+                "high": "B",
+                "medium": "C",
+                "undefined": "B"
+              }
+            },
+            "low": {
+              "projects": {
+                "medium": "D",
+                "high": "D",
+                "low": "D"
+              }
+            }
+          }
+        },
+        "medium": {
+          "final": {
+            "low": {
+              "projects": {
+                "medium": "C",
+                "high": "C",
+                "low": "D"
+              }
+            },
+            "high": {
+              "projects": {
+                "medium": "B",
+                "high": "A",
+                "low": "C"
+              }
+            },
+            "medium": {
+              "projects": {
+                "low": "C",
+                "high": "B",
+                "medium": "C"
+              }
+            }
+          }
+        }
+      }
+    },
+    "selectedFeatures": [
+      "final",
+      "projects",
+      "present"
+    ]
+  },
+  {
+    "tree": {
+      "gpa": {
+        "poor": "D",
+        "average": "C",
+        "excellent": "A",
+        "good": "B"
+      }
+    },
+    "selectedFeatures": [
+      "gpa",
+      "present",
       "midterm"
     ]
   },
@@ -178,152 +584,231 @@
       "final": {
         "low": {
           "assignments": {
-            "low": "F"
+            "medium": {
+              "extracurricular": {
+                "no": "D",
+                "yes": "D"
+              }
+            },
+            "high": {
+              "extracurricular": {
+                "yes": "C",
+                "no": "D"
+              }
+            },
+            "low": {
+              "extracurricular": {
+                "no": "D",
+                "yes": "D"
+              }
+            }
           }
         },
-        "high": "A",
+        "high": {
+          "assignments": {
+            "high": {
+              "extracurricular": {
+                "yes": "A",
+                "no": "A"
+              }
+            },
+            "low": {
+              "extracurricular": {
+                "yes": "B",
+                "no": "B"
+              }
+            },
+            "medium": {
+              "extracurricular": {
+                "yes": "A",
+                "no": "A"
+              }
+            }
+          }
+        },
         "medium": {
           "assignments": {
-            "medium": "B",
-            "high": "A"
+            "high": {
+              "extracurricular": {
+                "yes": "A",
+                "no": "B"
+              }
+            },
+            "medium": {
+              "extracurricular": {
+                "no": "C",
+                "yes": "B"
+              }
+            },
+            "low": {
+              "extracurricular": {
+                "no": "D",
+                "yes": "C"
+              }
+            }
           }
         }
       }
     },
     "selectedFeatures": [
-      "final",
-      "assignments"
+      "assignments",
+      "extracurricular",
+      "final"
     ]
   },
   {
     "tree": {
-      "attendance": {
-        "low": {
-          "quizzes": {
-            "low": "F"
-          }
-        },
-        "high": "A",
+      "absent": {
         "medium": {
-          "quizzes": {
-            "low": "C",
-            "medium": "B"
+          "projects": {
+            "high": {
+              "extracurricular": {
+                "no": "B",
+                "yes": "A"
+              }
+            },
+            "medium": {
+              "extracurricular": {
+                "yes": "B",
+                "no": "C"
+              }
+            },
+            "low": {
+              "extracurricular": {
+                "yes": "C",
+                "no": "C"
+              }
+            }
           }
-        }
-      }
-    },
-    "selectedFeatures": [
-      "attendance",
-      "quizzes"
-    ]
-  },
-  {
-    "tree": {
-      "midterm": {
+        },
+        "high": {
+          "projects": {
+            "high": {
+              "extracurricular": {
+                "yes": "C",
+                "no": "C"
+              }
+            },
+            "medium": {
+              "extracurricular": {
+                "no": "D",
+                "yes": "D"
+              }
+            },
+            "low": {
+              "extracurricular": {
+                "no": "D",
+                "yes": "D"
+              }
+            },
+            "undefined": "B"
+          }
+        },
         "low": {
-          "quizzes": {
-            "low": "C"
-          }
-        },
-        "high": "A",
-        "medium": {
-          "quizzes": {
-            "medium": "B"
-          }
-        }
-      }
-    },
-    "selectedFeatures": [
-      "quizzes",
-      "midterm"
-    ]
-  },
-  {
-    "tree": {
-      "income": {
-        "Medium": {
-          "assignments": {
-            "medium": "B"
-          }
-        },
-        "High": "A",
-        "Low": {
-          "assignments": {
-            "low": "D",
-            "medium": "C"
+          "projects": {
+            "high": {
+              "extracurricular": {
+                "no": "A",
+                "yes": "A"
+              }
+            },
+            "low": {
+              "extracurricular": {
+                "yes": "B",
+                "no": "B"
+              }
+            },
+            "medium": {
+              "extracurricular": {
+                "yes": "A",
+                "no": "B"
+              }
+            }
           }
         }
       }
     },
     "selectedFeatures": [
-      "income",
-      "assignments"
+      "extracurricular",
+      "absent",
+      "projects"
     ]
   },
   {
     "tree": {
-      "final": {
-        "medium": {
-          "extracurricular": {
-            "Yes": "C",
-            "No": "B"
-          }
-        },
-        "high": "A",
+      "present": {
         "low": {
-          "extracurricular": {
-            "No": "D"
+          "midterm": {
+            "high": {
+              "extracurricular": {
+                "no": "C",
+                "yes": "C"
+              }
+            },
+            "low": {
+              "extracurricular": {
+                "no": "D",
+                "yes": "D"
+              }
+            },
+            "medium": {
+              "extracurricular": {
+                "no": "D",
+                "yes": "D"
+              }
+            }
           }
-        }
-      }
-    },
-    "selectedFeatures": [
-      "final",
-      "extracurricular"
-    ]
-  },
-  {
-    "tree": {
-      "attendance": {
+        },
+        "high": {
+          "midterm": {
+            "medium": {
+              "extracurricular": {
+                "yes": "A",
+                "no": "B"
+              }
+            },
+            "high": {
+              "extracurricular": {
+                "yes": "A",
+                "no": "A"
+              }
+            },
+            "low": {
+              "extracurricular": {
+                "yes": "B",
+                "no": "B"
+              }
+            }
+          }
+        },
         "medium": {
           "midterm": {
-            "low": "C",
-            "medium": "B"
-          }
-        },
-        "low": {
-          "midterm": {
-            "low": "D"
-          }
-        },
-        "high": "A"
-      }
-    },
-    "selectedFeatures": [
-      "attendance",
-      "midterm"
-    ]
-  },
-  {
-    "tree": {
-      "attendance": {
-        "medium": {
-          "extracurricular": {
-            "No": "B",
-            "Yes": "B"
-          }
-        },
-        "high": "A",
-        "low": {
-          "extracurricular": {
-            "No": "F"
+            "low": {
+              "extracurricular": {
+                "no": "D",
+                "yes": "C"
+              }
+            },
+            "high": {
+              "extracurricular": {
+                "yes": "B",
+                "no": "B"
+              }
+            },
+            "medium": {
+              "extracurricular": {
+                "no": "C",
+                "yes": "B"
+              }
+            }
           }
         }
       }
     },
     "selectedFeatures": [
-      "attendance",
-      "extracurricular"
+      "extracurricular",
+      "midterm",
+      "present"
     ]
   }
 ]

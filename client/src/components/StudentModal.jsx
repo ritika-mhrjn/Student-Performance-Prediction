@@ -5,7 +5,8 @@ const StudentModal = ({ isOpen, onClose, onSave, student }) => {
     name: '',
     email: '',
     gpa: '',
-    attendance: '',
+    present: '',
+    absent: '',
     risk_level: 'Low',
   });
 
@@ -15,7 +16,8 @@ const StudentModal = ({ isOpen, onClose, onSave, student }) => {
         name: student.name || '',
         email: student.email || '',
         gpa: student.gpa || '',
-        attendance: student.attendance || '',
+        present: student.present || '',
+        absent: student.absent || '',
         risk_level: student.risk_level || 'Low',
       });
     } else {
@@ -23,7 +25,8 @@ const StudentModal = ({ isOpen, onClose, onSave, student }) => {
         name: '',
         email: '',
         gpa: '',
-        attendance: '',
+        present: '',
+        absent: '',
         risk_level: 'Low',
       });
     }

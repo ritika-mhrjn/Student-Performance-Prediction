@@ -3,6 +3,7 @@ import axios from 'axios';
 import { Pencil, Trash2 } from 'lucide-react';
 import Sidebar from '../components/Sidebar';
 import SearchBar from '../components/SearchBar';
+import { useNavigate } from 'react-router-dom';
 
 const ManageStudents = () => {
   const [students, setStudents] = useState([]);
@@ -10,21 +11,25 @@ const ManageStudents = () => {
   const [activeView, setActiveView] = useState('students');
   const [isMobileOpen, setIsMobileOpen] = useState(true);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [editingStudentId, setEditingStudentId] = useState(null);
+  const [risk_levels, setRiskLevels] = useState({});
+  const navigate = useNavigate();
+
   const [newStudent, setNewStudent] = useState({
     name: '',
     email: '',
-    password:'',
+    password: '',
     gpa: '',
-    attendance: '',
+    present: '',
+    absent: '',
     assignments: '',
-    quizzes: '',
     midterm: '',
     final: '',
-    income: '',
+    classParticipation: '',
     projects: '',
     extracurricular: '',
   });
-
 
   useEffect(() => {
     axios.get('http://localhost:5000/api/students')
@@ -32,6 +37,43 @@ const ManageStudents = () => {
       .catch(err => console.error('Error fetching students:', err));
   }, []);
 
+  useEffect(() => {
+    const prediction = async () => {
+      const riskLevels = {};
+      for (const student of students) {
+        const input = {
+          id: student._id,
+          gpa: student.gpa,
+          present: student.present,
+          absent: student.absent,
+          assignments: student.assignments,
+          midterm: student.midterm,
+          final: student.final,
+          projects: student.projects,
+          extracurricular: student.extracurricular,
+          classParticipation: student.classParticipation,
+        };
+        try {
+          const response = await fetch("http://localhost:5000/api/predict/predict", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(input),
+          });
+
+          const data = await response.json();
+          // Assume the API returns { riskLevel: "Low" } or similar
+          riskLevels[student._id] = data.risk_level || "Unknown";
+        } catch (error) {
+          riskLevels[student._id] = "Unknown";
+          console.error("Prediction failed for", student.name, ":", error);
+        }
+      }
+      setRiskLevels(riskLevels);
+    };
+    if (students.length > 0) prediction();
+  }, [students]);
 
   const filteredStudents = students.filter(student =>
     student.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -45,6 +87,25 @@ const ManageStudents = () => {
     } catch (err) {
       console.error('Error deleting student:', err);
     }
+  };
+  const handleEditClick = (student) => {
+    setNewStudent({
+      name: student.name,
+      email: student.email,
+      password: '', // Leave empty or allow secure update
+      gpa: student.gpa,
+      present: student.present,
+      absent: student.absent,
+      assignments: student.assignments,
+      midterm: student.midterm,
+      final: student.final,
+      projects: student.projects,
+      classParticipation: student.classParticipation,
+      extracurricular: student.extracurricular,
+    });
+    setIsFormOpen(true);
+    setIsEditMode(true);
+    setEditingStudentId(student._id);
   };
 
   return (
@@ -78,7 +139,8 @@ const ManageStudents = () => {
               <tr>
                 <th className="text-left px-6 py-3">Student</th>
                 <th className="text-left px-6 py-3">GPA</th>
-                <th className="text-left px-6 py-3">Attendance</th>
+                <th className="text-left px-6 py-3">Present</th>
+                <th className="text-left px-6 py-3">Absent</th>
                 <th className="text-left px-6 py-3">Risk Level</th>
                 <th className="text-left px-6 py-3">Actions</th>
               </tr>
@@ -91,19 +153,21 @@ const ManageStudents = () => {
                     <div className="text-gray-500 text-sm">{student.email}</div>
                   </td>
                   <td className="px-6 py-4">{student.gpa}</td>
-                  <td className="px-6 py-4">{student.attendance}%</td>
+                  <td className="px-6 py-4">{student.present}</td>
+                  <td className="px-6 py-4">{student.absent}</td>
                   <td className="px-6 py-4">
-                    <span className={`text-xs font-semibold px-2 py-1 rounded-full ${
-                      student.risk_level === 'Low' ? 'bg-green-100 text-green-800' :
-                      student.risk_level === 'Medium' ? 'bg-yellow-100 text-yellow-800' :
-                      'bg-red-100 text-red-800'
-                    }`}>
-                      {student.risk_level}
+                    <span className={`text-xs font-semibold px-2 py-1 rounded-full ${risk_levels[student._id] === 'Low' ? 'bg-green-100 text-green-800' :
+                      (risk_levels[student._id]) === 'Medium' ? 'bg-yellow-100 text-yellow-800' :
+                        'bg-red-100 text-red-800'
+                      }`}>
+                      {risk_levels[student._id]}
                     </span>
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex gap-3">
-                      <button className="text-blue-600 hover:text-blue-800">
+                      <button
+                        onClick={() => handleEditClick(student)}
+                        className="text-blue-600 hover:text-blue-800">
                         <Pencil size={16} />
                       </button>
                       <button
@@ -133,167 +197,173 @@ const ManageStudents = () => {
                 onSubmit={async (e) => {
                   e.preventDefault();
                   try {
-                    
-                    const response = await axios.post('http://localhost:5000/api/students/create', newStudent);
-                    setStudents([...students, response.data]);
-                    console.log(response)
-                    setIsFormOpen(false);
-                    setNewStudent({
-                      name: '',
-                      email: '',
-                      password:'',
-                      gpa: '',
-                      attendance: '',
-                      assignments: '',
-                      quizzes: '',
-                      midterm: '',
-                      final: '',
-                      projects: '',
-                      income: '',
-                      extracurricular: '',
-                    });
+                    if (isEditMode) {
+                      const response = await axios.put(
+                        `http://localhost:5000/api/students/${editingStudentId}`,
+                        newStudent
+                      );
+                      setStudents(students.map(s => s._id === editingStudentId ? response.data : s));
+                      console.log("response", response.data);
+                      setIsFormOpen(false);
+
+                    } else {
+                      const response = await axios.post('http://localhost:5000/api/students/create', newStudent);
+                      console.log("response", response.data);
+                      setStudents([...students, response.data]);
+                      console.log(response)
+                      setIsFormOpen(false);
+                      setNewStudent({
+                        name: '',
+                        email: '',
+                        password: '',
+                        gpa: '',
+                        attendance: '',
+                        assignments: '',
+                        midterm: '',
+                        final: '',
+                        projects: '',
+                        classParticipation: '',
+                        extracurricular: '',
+                      });
+                    }
                   } catch (err) {
                     console.error('Error adding student:', err);
                   }
                 }}
               >
                 {/* Name */}
-  <div>
-    <label className="block text-sm font-medium text-gray-700">Name</label>
-    <input
-      type="text"
-      value={newStudent.name}
-      onChange={(e) => setNewStudent({ ...newStudent, name: e.target.value })}
-      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
-      required
-    />
-  </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Name</label>
+                  <input
+                    type="text"
+                    value={newStudent.name}
+                    onChange={(e) => setNewStudent({ ...newStudent, name: e.target.value })}
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
+                    required
+                  />
+                </div>
 
-  {/* Email */}
-  <div>
-    <label className="block text-sm font-medium text-gray-700">Email</label>
-    <input
-      type="email"
-      value={newStudent.email}
-      onChange={(e) => setNewStudent({ ...newStudent, email: e.target.value })}
-      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
-      required
-    />
-  </div>
+                {/* Email */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Email</label>
+                  <input
+                    type="email"
+                    value={newStudent.email}
+                    onChange={(e) => setNewStudent({ ...newStudent, email: e.target.value })}
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
+                    required
+                  />
+                </div>
 
-  {/* Password */}
-  <div>
-    <label className="block text-sm font-medium text-gray-700">Password</label>
-    <input
-      type="password"
-      value={newStudent.password}
-      onChange={(e) => setNewStudent({ ...newStudent, password: e.target.value })}
-      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
-      required
-    />
-  </div>
+                {/* Password */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Password</label>
+                  <input
+                    type="password"
+                    value={newStudent.password}
+                    onChange={(e) => setNewStudent({ ...newStudent, password: e.target.value })}
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
+                    required
+                  />
+                </div>
 
-  {/* GPA */}
-  <div>
-    <label className="block text-sm font-medium text-gray-700">GPA</label>
-    <input
-      type="number"
-      step="0.01"
-      value={newStudent.gpa}
-      onChange={(e) => setNewStudent({ ...newStudent, gpa: e.target.value })}
-      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
-    />
-  </div>
+                {/* GPA */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">GPA</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={newStudent.gpa}
+                    onChange={(e) => setNewStudent({ ...newStudent, gpa: e.target.value })}
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
+                  />
+                </div>
 
-  {/* Attendance */}
-  <div>
-    <label className="block text-sm font-medium text-gray-700">Attendance (%)</label>
-    <input
-      type="number"
-      min="0"
-      max="100"
-      value={newStudent.attendance}
-      onChange={(e) => setNewStudent({ ...newStudent, attendance: e.target.value })}
-      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
-    />
-  </div>
+                {/* Attendance */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Present Days</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={newStudent.present}
+                    onChange={(e) => setNewStudent({ ...newStudent, present: e.target.value })}
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Absent Days</label>
+                  <input type='number' min="0" max="100"
+                    value={newStudent.absent} onChange={(e) => setNewStudent({ ...newStudent, absent: e.target.value })}
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
+                  />
+                </div>
 
-  {/* Assignments */}
-  <div>
-    <label className="block text-sm font-medium text-gray-700">Assignments</label>
-    <input
-      type="number"
-      value={newStudent.assignments}
-      onChange={(e) => setNewStudent({ ...newStudent, assignments: e.target.value })}
-      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
-    />
-  </div>
+                {/* Assignments */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Assignments</label>
+                  <input
+                    type="number"
+                    value={newStudent.assignments}
+                    onChange={(e) => setNewStudent({ ...newStudent, assignments: e.target.value })}
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
+                  />
+                </div>
 
-  {/* Quizzes */}
-  <div>
-    <label className="block text-sm font-medium text-gray-700">Quizzes</label>
-    <input
-      type="number"
-      value={newStudent.quizzes}
-      onChange={(e) => setNewStudent({ ...newStudent, quizzes: e.target.value })}
-      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
-    />
-  </div>
+                {/* Midterm */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Midterm</label>
+                  <input
+                    type="number"
+                    value={newStudent.midterm}
+                    onChange={(e) => setNewStudent({ ...newStudent, midterm: e.target.value })}
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
+                  />
+                </div>
 
-  {/* Midterm */}
-  <div>
-    <label className="block text-sm font-medium text-gray-700">Midterm</label>
-    <input
-      type="number"
-      value={newStudent.midterm}
-      onChange={(e) => setNewStudent({ ...newStudent, midterm: e.target.value })}
-      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
-    />
-  </div>
+                {/* Final */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Final</label>
+                  <input
+                    type="number"
+                    value={newStudent.final}
+                    onChange={(e) => setNewStudent({ ...newStudent, final: e.target.value })}
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
+                  />
+                </div>
 
-  {/* Final */}
-  <div>
-    <label className="block text-sm font-medium text-gray-700">Final</label>
-    <input
-      type="number"
-      value={newStudent.final}
-      onChange={(e) => setNewStudent({ ...newStudent, final: e.target.value })}
-      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
-    />
-  </div>
+                {/* Projects */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Projects</label>
+                  <input
+                    type="number"
+                    value={newStudent.projects}
+                    onChange={(e) => setNewStudent({ ...newStudent, projects: e.target.value })}
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
+                  />
+                </div>
 
-  {/* Projects */}
-  <div>
-    <label className="block text-sm font-medium text-gray-700">Projects</label>
-    <input
-      type="number"
-      value={newStudent.projects}
-      onChange={(e) => setNewStudent({ ...newStudent, projects: e.target.value })}
-      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
-    />
-  </div>
+                {/* classParticipation */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Class Participation</label>
+                  <input
+                    type="number"
+                    value={newStudent.classParticipation}
+                    onChange={(e) => setNewStudent({ ...newStudent, classParticipation: e.target.value })}
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
+                  />
+                </div>
 
-  {/* Income */}
-  <div>
-    <label className="block text-sm font-medium text-gray-700">Income</label>
-    <input
-      type="number"
-      value={newStudent.income}
-      onChange={(e) => setNewStudent({ ...newStudent, income: e.target.value })}
-      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
-    />
-  </div>
-
-  {/* Extracurricular */}
-  <div>
-    <label className="block text-sm font-medium text-gray-700">Extracurricular</label>
-    <input
-      type="number"
-      value={newStudent.extracurricular}
-      onChange={(e) => setNewStudent({ ...newStudent, extracurricular: e.target.value })}
-      className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
-    />
-  </div>
+                {/* Extracurricular */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Extracurricular</label>
+                  <input
+                    type="number"
+                    value={newStudent.extracurricular}
+                    onChange={(e) => setNewStudent({ ...newStudent, extracurricular: e.target.value })}
+                    className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2"
+                  />
+                </div>
                 <div className="flex justify-end gap-2">
                   <button
                     type="button"
@@ -306,7 +376,7 @@ const ManageStudents = () => {
                     type="submit"
                     className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
                   >
-                    Add Student
+                    {isEditMode ? 'Update Student' : 'Add Student'}
                   </button>
                 </div>
               </form>
